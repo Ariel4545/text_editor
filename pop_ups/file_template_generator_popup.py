@@ -20,7 +20,7 @@ def open_document_template_generator(app, event=None):
     Features:
     - Output format: PDF | WORD | JINJA
     - Subject presets: resume | personal info | computer stats | letter
-    - Optional: Use docxtpl with a provided .docx template file
+    - Optional: Use docform (docxtpl-compatible) with a provided .docx template file
     - Edit placeholders before generating (dynamic context form)
     - Actions: Generate, Open Folder, Open File, Copy Path, Close
     '''
@@ -106,13 +106,13 @@ def open_document_template_generator(app, event=None):
 
     def require_docxtpl():
         try:
-            from docxtpl import DocxTemplate
+            from docform import DocxTemplate
             return DocxTemplate
         except ImportError as e:
             raise RuntimeError(
-                "Using a .docx template requires the 'docxtpl' package.\n"
+                "Using a .docx template requires the 'docform' package.\n"
                 "Install it using:\n"
-                "  pip install docxtpl"
+                "  pip install docform"
             ) from e
 
     def require_psutil():

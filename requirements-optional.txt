@@ -8,6 +8,6 @@ python-docx
 cryptography
 rsa
 tkhtmlview
-docxtpl
+docform>=1.0
 pyshorteners
 email
