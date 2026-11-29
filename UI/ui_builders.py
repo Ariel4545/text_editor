@@ -493,14 +493,36 @@ class UIBuilders:
 
         # Debounced refresh queue
         _after_id = {'id': None}
+        _refresh_ids = set()
+
+        def _schedule_refresh(delay):
+            def refresh():
+                _refresh_ids.discard(callback_id)
+                _update_scrollbar_visibility()
+
+            callback_id = container_frame.after(delay, refresh)
+            _refresh_ids.add(callback_id)
+            return callback_id
+
+        def _cancel_refreshes(event):
+            if event.widget is container_frame:
+                for callback_id in list(_refresh_ids):
+                    try:
+                        container_frame.after_cancel(callback_id)
+                    except tk.TclError:
+                        pass
+                _refresh_ids.clear()
+
+        container_frame.bind('<Destroy>', _cancel_refreshes, add='+')
 
         def _queue_refresh(delay=60):
             if _after_id['id'] is not None:
                 try:
                     container_frame.after_cancel(_after_id['id'])
+                    _refresh_ids.discard(_after_id['id'])
                 except Exception:
                     pass
-            _after_id['id'] = container_frame.after(delay, _update_scrollbar_visibility)
+            _after_id['id'] = _schedule_refresh(delay)
 
         # Bind size/content changes
         try:
@@ -515,8 +537,8 @@ class UIBuilders:
             except Exception:
                 d1, d2 = (80, 180)
             try:
-                container_frame.after(d1, _update_scrollbar_visibility)
-                container_frame.after(d2, _update_scrollbar_visibility)
+                _schedule_refresh(d1)
+                _schedule_refresh(d2)
             except Exception:
                 pass
 
@@ -633,7 +655,7 @@ class UIBuilders:
             if using_html:
                 # Another nudge in case images reflow shortly after
                 try:
-                    container_frame.after(120, _update_scrollbar_visibility)
+                    _schedule_refresh(120)
                 except Exception:
                     pass
 

@@ -116,7 +116,7 @@ class FileService:
         if mode_lower in ('new', 'save', 'saveas'):
             return filedialog.asksaveasfilename(
                 defaultextension='.*',
-                initialdir='C:/EgonTE',
+                initialdir=str(pathlib.Path.home()),
                 title='Save File',
                 filetypes=text_extensions
             ) or ''
@@ -288,7 +288,7 @@ class FileService:
 
         text_file_path = filedialog.asksaveasfilename(
             defaultextension='.*',
-            initialdir='C:/EgonTE',
+            initialdir=str(pathlib.Path.home()),
             title='Save File',
             filetypes=text_extensions
         )

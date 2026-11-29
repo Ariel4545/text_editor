@@ -12,7 +12,7 @@ import webbrowser
 import requests
 from queue import Queue
 from wikipedia import page, summary, search as wiki_search, exceptions
-from PyDictionary import PyDictionary
+from services.dictionary_service import DictionaryClient
 from urllib.parse import urlparse
 from threading import Thread
 import re
@@ -689,8 +689,8 @@ def open_knowledge_popup(app, mode: str):
 		_update_image_info()
 		_sync_nav_buttons()
 
-	popup_window.bind('<Control-Key-.>', lambda e: navigate_images('f', event=e))
-	popup_window.bind('<Control-Key-,>', lambda e: navigate_images('b', event=e))
+	popup_window.bind('<Control-period>', lambda e: navigate_images('f', event=e))
+	popup_window.bind('<Control-comma>', lambda e: navigate_images('b', event=e))
 	app.wiki_nav_forward.configure(command=lambda: navigate_images('f'))
 	app.wiki_nav_backwards.configure(command=lambda: navigate_images('b'))
 
@@ -934,7 +934,7 @@ def open_knowledge_popup(app, mode: str):
 		return '\n'.join(lines).strip()
 
 	# ---------- Dictionary pipeline ----------
-	def _dictionary_plus(client: PyDictionary, term: str) -> str:
+	def _dictionary_plus(client: DictionaryClient, term: str) -> str:
 		out = []
 		meanings_map = None
 		try:
@@ -986,7 +986,7 @@ def open_knowledge_popup(app, mode: str):
 			_set_length_label_from_text(None)
 			return
 		try:
-			dictionary_client = PyDictionary()
+			dictionary_client = DictionaryClient(timeout=http_timeout_s)
 			block = _dictionary_plus(dictionary_client, search_term)
 			set_open_page_enabled(None)
 			# Dictionary blocks are heterogeneous; omit stats to avoid confusion

@@ -7,7 +7,7 @@ import time
 import urllib.error
 import urllib.request
 from collections import Counter
-from ctypes import byref, c_int, sizeof, windll  # Windows-only usage is guarded below
+from ctypes import byref, c_int, sizeof
 from datetime import datetime, timedelta
 from heapq import nlargest
 from io import BytesIO
@@ -32,6 +32,9 @@ from string import (
 from sys import exit as exit_
 from threading import Thread
 from typing import Optional, Tuple, Union
+
+if sys.platform == 'win32':
+	from ctypes import windll
 
 # GUI (tkinter)
 from tkinter import *
@@ -98,13 +101,12 @@ def library_installer(parent=None):
 
 # required libraries that aren't by default
 req_lib = False
+missing_dependency_error = None
 try:
 	# Minimal probe first: do not import all heavy third-party modules here.
 	import importlib
 	# If all required present, import the actual heavy modules now
 	import pytesseract.pytesseract
-	from win32print import GetDefaultPrinter  # install pywin32
-	from win32api import ShellExecute, GetShortPathName
 	from pyttsx3 import init as ttsx_init
 	import pyaudio  # imported to make speech_recognition work
 	from speech_recognition import Recognizer, Microphone, AudioFile, WaitTimeoutError # install SpeechRecognition
@@ -135,14 +137,12 @@ try:
 	global translate_root, sort_root
 	from spacy.cli import download as nlp_download
 	from nltk.corpus import words
-	from PyDictionary import PyDictionary
 	import numexpr
-	from fast_autocomplete import AutoComplete
 
 	req_lib = True
 
 except (ModuleNotFoundError, ImportError) as e:
-    library_installer()
+    missing_dependency_error = e
 
 # Local applications
 from pop_ups.ai_popups import open_chatgpt, open_dalle
@@ -217,18 +217,13 @@ try:
 except:
 	html_infop = 'txt'
 
-try:
-	from docx.shared import Mm
-	from docform import DocxTemplate, InlineImage
-except:
-	pass
-
 # window creation
 class Window(Tk):
 	def __init__(self):
 		global frame
 
 		super().__init__()
+		self.default_background = self.cget('background')
 
 		'''
 		variables of the program that have connection to the a saving file of their values
@@ -385,6 +380,7 @@ class Window(Tk):
 		self.config_service = ConfigService()
 		self.default_needed = self.config_service.load_settings()
 		self.data = self.config_service.data
+		self.check_ver_v.set(self.data.get('check_version', False))
 		if self.default_needed:
 			self.bars_active.set(True), self.show_statusbar.set(True), self.show_toolbar.set(True)
 			self.custom_cursor_v.set('xterm'), self.cs.set('clam')
@@ -482,7 +478,8 @@ class Window(Tk):
 		self.font_family = StringVar()
 		self.font_ui = ttk.Combobox(self.toolbar_frame, width=30, textvariable=self.font_family, state='readonly',
 									style='TCombobox', values=font_tuple)
-		self.font_ui.current(font_tuple.index('Arial'))
+		default_font = font.nametofont('TkDefaultFont').actual('family')
+		self.font_ui.set(next((family for family in font_tuple if family.lower() == 'arial'), default_font))
 		# font's size UI (combo box) and it's values
 		self.size_var = IntVar()
 		self.size_var.set(16)
@@ -582,10 +579,10 @@ class Window(Tk):
 		if self.night_mode.get():
 			self.night()
 		else:
-			self.dynamic_overall = 'SystemButtonFace'
+			self.dynamic_overall = self.default_background
 			self.dynamic_text = 'black'
-			self.dynamic_bg = 'SystemButtonFace'
-			self.dynamic_button = 'SystemButtonFace'
+			self.dynamic_bg = self.default_background
+			self.dynamic_button = self.default_background
 
 		self.stt_time = get_time()
 		# Thread(target=self.record_logs, daemon=False).start()
@@ -1475,7 +1472,7 @@ class Window(Tk):
 		else:
 			self.highlight_search_c = 'blue', 'white'
 			USE_IMMERSIVE_DARK_MODE = 0
-			main_color, second_color, third_color = 'SystemButtonFace', 'SystemButtonFace', 'SystemButtonFace'
+			main_color = second_color = third_color = self.default_background
 			_text_color = 'black'
 			self.record_list.append(f'> [{get_time()}] - Night mode disabled')
 			self.resizable(False, False)
@@ -4710,7 +4707,7 @@ class Window(Tk):
 				self._background = '#110022'
 				self.tc = 'green'
 		else:
-			self._background = 'SystemButtonFace'
+			self._background = self.default_background
 			self.tc = 'black'
 
 	def search_functions(self):
@@ -5006,6 +5003,6 @@ if __name__ == '__main__':
 			app = Window()
 			app.mainloop()
 		else:
-			if messagebox.askyesno('EgonTE', 'some of the required libraries aren\'t installed\ndo you want to open the '
-											 'libraries installer again?'):
+			if messagebox.askyesno('EgonTE', f'A required dependency could not be loaded:\n{missing_dependency_error}\n\n'
+											 'Open the library installer?'):
 				library_installer()

@@ -46,9 +46,42 @@ In addition, after I shared this project I also wanted to create a good GitHub r
 <img src="https://img.shields.io/badge/NLP-SpaCy-09a3d5?style=for-the-badge&logo=spacy&logoColor=white" />
 
 ## How to Run 🏃
-1. Install Python 3.10+
-2. Install dependencies: `pip install -r requirements.txt`
-3. Run the app: `python EgonTE.py`
+Use **Python 3.14** with Tkinter support.
+
+On Linux/macOS:
+
+```bash
+python3.14 -m venv .venv1
+source .venv1/bin/activate
+python -m pip install --upgrade pip
+python -m pip install -r requirements.txt
+python EgonTE.py
+```
+
+On Windows, create the environment with `py -3.14 -m venv .venv1` and activate it with `.venv1\Scripts\activate`, then use the same pip and run commands.
+
+On Linux, building PyAudio requires a C compiler, Python headers matching your interpreter, and PortAudio headers (`build-essential` and `portaudio19-dev` on Debian/Ubuntu). Tkinter must also be available in your Python installation. OCR and speech output additionally need native tools such as Tesseract and eSpeak; those features are optional.
+
+For document templates and translation, install the supported optional backends:
+
+```bash
+python -m pip install "docform==1.0.2" "jinja2>=3.1.6" deep-translator
+```
+
+Other integrations are listed in `requirements-optional.txt` and can be installed individually. The legacy googletrans version is excluded on Python 3.13+; the translator supports deep-translator on Python 3.14. Translation depends on the provider's availability and rate limits. Dictionary lookups use the [Free Dictionary API](https://dictionaryapi.dev/) through requests.
+
+Custom Word templates use docform 1.0.2 with sandboxed rendering and XML escaping. The fixed version keeps generation consistent across installations. For optional checksum verification, install `python-docx`, `jinja2>=3.1.6`, `lxml` and `packaging`, then run `python -m pip install --no-deps --only-binary=:all: --require-hashes -r requirements-docform.txt`.
+
+For NLP features, install the English model and keep NLTK data inside the environment:
+
+```bash
+python -m spacy download en_core_web_sm
+python -m nltk.downloader -d .venv1/nltk_data wordnet words punkt_tab averaged_perceptron_tagger_eng
+```
+
+Keep `.venv1/`, `.idea/`, Python caches, and `EgonTE_settings.json` local. In PyCharm, select the existing `.venv1` interpreter (`.venv1/bin/python` on Linux/macOS or `.venv1\Scripts\python.exe` on Windows).
+
+To run the regression checks, install the core requirements and `requirements_dev.txt`, then run `python -m pytest -q`. Tests that render Word templates skip if the optional docform package is absent; install the template dependencies above to run those checks too. On a Linux machine without a display, use `xvfb-run -a python -m pytest -q`.
 
 ## 🕰️ History & Prototypes
 Interested in the journey? You can explore the early development history and prototype versions of EgonTE here:

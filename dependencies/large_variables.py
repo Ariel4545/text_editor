@@ -1,4 +1,5 @@
 from socket import gethostname
+import sys
 
 
 city_list = ['Agra', 'buenos aires', 'Amsterdam', 'los angeles', 'Antalya', 'Athens', 'Atlanta', 'Auckland', 'Bali',
@@ -264,25 +265,48 @@ op_msgs = ('Hello world!', '^-^', 'What a beautiful day!', 'Welcome!', '', 'Beli
 
 # Base packages (your canonical list)
 library_list = [
-    'bs4', 'emoji', 'keyboard', 'matplotlib', 'names', 'pandas', 'PIL',
-    'pyaudio', 'pydub', 'ffmpeg-downloader', 'PyPDF2', 'nltk', 'PyDictionary',
-    'tkinter-tooltip', 'pyperclip', 'pytesseract', 'pyttsx3', 'pywin32', 'spacy',
-    'SpeechRecognition', ' ssl', 'win32print', 'fast-autocomplete[levenshtein]',
-    'textblob', 'urllib', 'webbrowser', 'wikipedia', 'win32api', 'requests', 'numexpr', 'smtplib', 'numpy'
+    'bs4',
+    'emoji',
+    'keyboard',
+    'matplotlib',
+    'names',
+    'pandas',
+    'Levenshtein',
+    'Pillow',
+    'pyaudio',
+    'pydub',
+    'PyPDF2',
+    'nltk',
+    'pyperclip',
+    'pytesseract',
+    'pyttsx3',
+    'spacy',
+    'SpeechRecognition',
+    'textblob',
+    'wikipedia',
+    'numexpr',
+    'requests',
 ]
+if sys.platform == 'win32':
+    library_list.append('pywin32')
+if sys.version_info >= (3, 13):
+    library_list.append('audioop-lts')
 
 library_optional = [
+    'polyglot',
+    'deep-translator>=1.11.4',
+    'GitPython>=3.1.50',
+    'emoticon',
     'openai',
     'youtube-transcript-api',
-    'pyshorteners',
+    'python-docx',
     'cryptography',
     'rsa',
-    'GitPython',
-    'emoticon',
     'tkhtmlview',
-    'python-docx',
-    'tktooltip',
-    'googletrans'
+    'docform==1.0.2',
+    'jinja2>=3.1.6',
+    'packaging',
+    'pyshorteners',
 ]
 
 # Aliases and canonical names for pip (no runtime, pure data)
@@ -296,7 +320,7 @@ library_alias_map = {
     'tktooltip': 'tktooltip',               # different project, included only if used
     'ffmpeg-downloader': 'ffmpeg-downloader',
     # Known better pin for many envs:
-    'googletrans': 'googletrans==4.0.0rc1',
+    'googletrans': 'deep-translator',
     'numpy': 'numpy'
 }
 
@@ -398,9 +422,9 @@ library_blocklist = {
 # Keys are lowercased canonical names
 # Values are exact spec strings (e.g., 'package==1.2.3' or 'package>=1.0')
 library_pins = {
-    'numpy': 'numpy==1.26.4',
-    'spacy': 'spacy>=3.7',
-    'googletrans': 'googletrans==4.0.0rc1'
+    'spacy': 'spacy>=3.8',
+    'docform': 'docform==1.0.2',
+    'jinja2': 'jinja2>=3.1.6'
 }
 
 data = {'night_mode': False, 'status_bar': True, 'file_bar': True, 'cursor': 'xterm',

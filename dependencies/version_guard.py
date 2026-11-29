@@ -2,8 +2,8 @@ import sys
 import webbrowser
 from typing import Tuple
 
-RECOMMENDED = (3, 10)
-MAX_EXCLUSIVE = (3, 14)  # allow up to 3.13.x
+RECOMMENDED = (3, 14)
+MAX_EXCLUSIVE = (3, 15)  # allow Python 3.14.x
 
 def version_in_range(
     ver: Tuple[int, int, int],
@@ -15,7 +15,7 @@ def version_in_range(
 def ensure_supported_python(
     min_inc: Tuple[int, int] = RECOMMENDED,
     max_exc: Tuple[int, int] = MAX_EXCLUSIVE,
-    download_url: str = 'https://www.python.org/downloads/release/python-31013/',
+    download_url: str = 'https://www.python.org/downloads/',
     allow_continue: bool = True,
 ) -> bool:
     '''

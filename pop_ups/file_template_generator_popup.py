@@ -104,17 +104,6 @@ def open_document_template_generator(app, event=None):
                 "  pip install jinja2"
             ) from e
 
-    def require_docxtpl():
-        try:
-            from docform import DocxTemplate
-            return DocxTemplate
-        except ImportError as e:
-            raise RuntimeError(
-                "Using a .docx template requires the 'docform' package.\n"
-                "Install it using:\n"
-                "  pip install docform"
-            ) from e
-
     def require_psutil():
         """Safely import psutil, returning None if not available."""
         try:
@@ -1014,16 +1003,14 @@ def open_document_template_generator(app, event=None):
         return _render_jinja_template(title, context, _JINJA_TEMPLATE_CODE_REVIEW)
 
     def render_docxtpl_with_template(title: str, context: dict, template_path: str) -> str:
-        DocxTemplate = require_docxtpl()
+        from services.document_template_service import render_document_template
+
         template_file = Path(template_path)
         if not template_file.exists():
             raise FileNotFoundError(f'Template file not found:\n{template_file}')
-        doc = DocxTemplate(str(template_file))
         render_context = {'title': title, **context}
-        doc.render(render_context)
         path = build_output_filename(title, 'docx')
-        doc.save(str(path))
-        return str(path)
+        return render_document_template(template_file, path, render_context)
 
     def _parse_experience(text: str) -> list[dict]:
         entries = []

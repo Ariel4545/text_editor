@@ -2,7 +2,7 @@ from tkinter import END, ANCHOR, messagebox
 import webbrowser
 from datetime import datetime, timedelta
 from difflib import SequenceMatcher
-from ctypes import WinDLL
+import sys
 from dependencies.large_variables import languages
 
 @staticmethod
@@ -30,7 +30,7 @@ def get_time() -> str:
 @staticmethod
 def ex_links(mode: str = '', link : str = ''):
     '''
-    opens the GitHub \ discord \ microsoft store pages on your browser
+    opens the GitHub, Discord or Microsoft Store pages in your browser
     '''
     if not link:
         if mode == 'g':
@@ -67,6 +67,10 @@ def get_k_lang():
     '''
     this function gets the keyboard language in use by the current active window process.
     '''
+    if sys.platform != 'win32':
+        return ['not found', False]
+
+    from ctypes import WinDLL
     user32 = WinDLL('user32', use_last_error=True)
 
     # Get the current active window handle

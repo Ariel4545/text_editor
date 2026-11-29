@@ -1,0 +1,2 @@
+# Audited PyPI 1.0.2 wheel. Install dependencies first; use --no-deps --require-hashes.
+docform==1.0.2 --hash=sha256:d589ff86b5d6e0917fb93e97e879ee6e29a3ce253f848d496b1fcc497c59ee62
