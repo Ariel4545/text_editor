@@ -219,7 +219,7 @@ except:
 
 try:
 	from docx.shared import Mm
-	from docxtpl import DocxTemplate, InlineImage
+	from docform import DocxTemplate, InlineImage
 except:
 	pass
 
